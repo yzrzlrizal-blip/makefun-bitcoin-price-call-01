@@ -40,6 +40,16 @@ def main() -> int:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(text)
+    # Read back and verify: the file on disk must be byte-identical to
+    # the forecast, with no trailing newline or encoding surprise.
+    with open(path, "rb") as f:
+        written = f.read()
+    if written != text.encode("utf-8"):
+        print("entry.txt does not match the forecast", file=sys.stderr)
+        return 1
+    if "$54,800" not in text:
+        print("forecast must state the called price", file=sys.stderr)
+        return 1
     print(text)
     return 0
 
